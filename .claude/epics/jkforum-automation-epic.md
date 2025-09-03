@@ -7,6 +7,8 @@ created: 2025-09-03T03:57:05Z
 source_prd: jkforum-automation-system
 estimated_weeks: 10
 complexity: high
+github: 1
+repository: fengwei77/jkforum-automation
 ---
 
 # Epic: JKForum 自動化登入與互動系統實作
@@ -25,7 +27,7 @@ complexity: high
 **依賴關係**：無
 
 #### 任務清單
-- [ ] **T1.1: 專案初始化設定** (2 天)
+- [ ] **T1.1: 專案架構和開發環境設定** ([GitHub Issue #2](https://github.com/fengwei77/jkforum-automation/issues/2)) (2 天)
   - 建立 Node.js + TypeScript 專案結構
   - 設定 ESLint、Prettier、Jest 配置
   - 建立基礎目錄結構（temp/、logs/、errors_shot/）

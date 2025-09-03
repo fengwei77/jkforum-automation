@@ -438,6 +438,16 @@ await page.frameLocator("#pan-oauth-card iframe")
   .getByPlaceholder("輸入你的JKF帳號或是E-mail").fill(username);
 ```
 
+#### 1.1. reCAPTCHA 配置資訊
+```javascript
+const JKF_RECAPTCHA_CONFIG = {
+  siteKey: "6LfxHOIUAAAAAJ-E2oORT8_zgG3Ia0QM1sg9Pe2s",
+  loginUrl: "https://www.jkforum.net/member.php?mod=logging&action=login",
+  iframeSelector: "#pan-oauth-card iframe",
+  recaptchaSelector: ".pan-recaptcha"
+};
+```
+
 #### 2. reCAPTCHA 破解流程
 ```javascript
 // 1. 檢測 reCAPTCHA 存在
@@ -454,9 +464,24 @@ const solvers = [
 // 3. 選擇餘額最高的服務商
 const bestSolver = await selectBestSolver(solvers);
 
-// 4. 注入 token 和執行回調
+// 4. 破解 reCAPTCHA v2 (使用實際 sitekey)
+const solved = await bestSolver.solveRecaptcha({
+  sitekey: "6LfxHOIUAAAAAJ-E2oORT8_zgG3Ia0QM1sg9Pe2s",
+  pageUrl: "https://www.jkforum.net/member.php?mod=logging&action=login"
+});
+
+// 5. 注入 token 和執行回調
 await page.frameLocator("#pan-oauth-card iframe").evaluate(
-  `document.getElementById("g-recaptcha-response").innerHTML = "${token}";`
+  `document.getElementById("g-recaptcha-response").innerHTML = "${solved.token}";`
+);
+
+// 6. 執行 grecaptcha 回調函數
+const clientConfig = await page.frameLocator("#pan-oauth-card iframe").evaluate(`
+  ___grecaptcha_cfg.clients
+`);
+const callbackPath = Object.keys(clientConfig['0'])[0];
+await page.frameLocator("#pan-oauth-card iframe").evaluate(
+  `window.___grecaptcha_cfg.clients[0].${callbackPath}.callback('${solved.token}');`
 );
 ```
 
